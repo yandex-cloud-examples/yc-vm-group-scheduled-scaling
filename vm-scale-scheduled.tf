@@ -57,16 +57,28 @@ resource "yandex_vpc_network" "vm-scale-scheduled-network" {
   name = "vm-scale-scheduled-network"
 }
 
+variable "zone1" {
+  description = "Первая зона доступности"
+  type        = string
+  default     = "ru-central1-a"
+}
+
+variable "zone2" {
+  description = "Вторая зона доступности"
+  type        = string
+  default     = "ru-central1-d"
+}
+
 resource "yandex_vpc_subnet" "vm-scale-scheduled-subnet-a" {
   name           = "vm-scale-scheduled-subnet-a"
-  zone           = "ru-central1-a"
+  zone           = var.zone1
   v4_cidr_blocks = ["192.168.1.0/24"]
   network_id     = yandex_vpc_network.vm-scale-scheduled-network.id
 }
 
 resource "yandex_vpc_subnet" "vm-scale-scheduled-subnet-b" {
   name           = "vm-scale-scheduled-subnet-b"
-  zone           = "ru-central1-b"
+  zone           = var.zone2
   v4_cidr_blocks = ["192.168.2.0/24"]
   network_id     = yandex_vpc_network.vm-scale-scheduled-network.id
 }
@@ -85,8 +97,8 @@ resource "yandex_compute_instance_group" "vm-scale-scheduled-ig" {
 
   allocation_policy {
     zones = [
-      "ru-central1-a",
-      "ru-central1-b"
+      var.zone1,
+      var.zone2
     ]
   }
 
